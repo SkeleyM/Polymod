@@ -21,6 +21,10 @@ GeometryEditor::GeometryEditor() {
 }
 
 void GeometryEditor::on_tool_clicked(ToolbarTool* tool) {
+	// Ensure there is a selected geometry
+	if (!this->has_geometry_selected())
+		return;
+
 	auto panel = tool->create_panel(this, [&](AbstractGeometryOperation* op)  {
 		this->do_operation(op);
 		}, [&]() {
@@ -134,11 +138,20 @@ void GeometryEditor::set_current_geometry(std::weak_ptr<Geometry> geometry, std:
 	this->update_mesh_flag = false;
 }
 
+bool GeometryEditor::has_geometry_selected() {
+	auto geometry = this->get_current_geometry();
+	return !geometry.expired() && geometry.lock() != nullptr;
+}
+
 void GeometryEditor::begin_operation(OperationArgumentPanel operation_panel) {
 	this->in_progress_operation_panel = operation_panel;
 }
 
 void GeometryEditor::do_operation(AbstractGeometryOperation* geometry_operation) {
+	// Ensure there is a selected geometry
+	if (!this->has_geometry_selected())
+		return;
+
 	// Complete operation
 	this->in_progress_operation_panel = std::nullopt;
 	std::string geometry_name = this->current_geometry.lock().get()->name;

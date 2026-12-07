@@ -200,9 +200,14 @@ void Geometry::join(std::vector<Geometry> geometry) {
 	}
 }
 
-Mesh Geometry::triangulate() {
+Mesh Geometry::triangulate(SelectedGeometry highlight_selection, Vector3 highlight_colour) {
 	std::vector<Triangle> triangles = std::vector<Triangle>();
+
+	std::vector<Face> faces_selection = highlight_selection.selected_faces.has_value() ? highlight_selection.selected_faces.value() : std::vector<Face>();
 	for (Face face : this->faces) {
+		// Highlight face if its in the selection
+		bool highlight_face = std::find(faces_selection.begin(), faces_selection.end(), face) != faces_selection.end();
+
 		std::vector<TriangleIds> triangle_ids = face.triangulate();
 		for (auto& triangle_id : triangle_ids) {
 			Vertex v0 = this->vertices[triangle_id.v0];
@@ -213,6 +218,13 @@ Mesh Geometry::triangulate() {
 			v0.colour = face.face_colour;
 			v1.colour = face.face_colour;
 			v2.colour = face.face_colour;
+
+			// Highlight the face
+			if (highlight_face) {
+				v0.colour = highlight_colour;
+				v1.colour = highlight_colour;
+				v2.colour = highlight_colour;
+			}
 
 			if (face.shading_type == SHADE_FLAT) {
 				v0.normal = face.face_normal;

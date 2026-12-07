@@ -15,6 +15,12 @@
 #include <Geometry/Face.h>
 #include <Geometry/GeometryShadingType.h>
 
+typedef struct SelectedGeometry {
+	std::optional<std::vector<int>> selected_vertices;
+	std::optional<std::vector<std::pair<int, int>>> selected_edges;
+	std::optional<std::vector<Face>> selected_faces;
+} SelectedGeometry;
+
 class Geometry {
 private:
 	std::vector<Vertex> vertices;
@@ -49,5 +55,5 @@ public:
 	void join(std::vector<Geometry> geometry);
 
 	Geometry copy();
-	Mesh triangulate();
+	Mesh triangulate(SelectedGeometry highlight_selection = {}, Vector3 highlight_colour = {1.0f, 0.6f, 0.0f});
 };

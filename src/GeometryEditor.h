@@ -41,6 +41,8 @@ public:
 
 	void select(Vector2 screen_coordinates);
 	void set_current_geometry(std::weak_ptr<Geometry> geometry, std::weak_ptr<Timeline> timeline);
+	// Returns wether there is geometry to apply operations to
+	bool has_geometry_selected();
 	void begin_operation(OperationArgumentPanel operation_panel);
 	void do_operation(AbstractGeometryOperation* geometry_operation);
 	void cancel_operation();

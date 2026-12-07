@@ -1,3 +1,4 @@
+#include <ApplicationContext.h>
 #include <GeometryManager.h>
 #include <Engine.h>
 
@@ -41,8 +42,11 @@ void GeometryManager::update_geometry_mesh(std::string name) {
 		scene.remove_mesh(this->geometry_meshes[name]);
 	}
 
+	auto& app_context = ApplicationContext::get_instance();
+	auto& geometry_editor = app_context.get_geometry_editor();
+
 	// Add new mesh to scene
-	auto new_mesh = std::make_shared<Mesh>(target_geometry.lock().get()->triangulate());
+	auto new_mesh = std::make_shared<Mesh>(target_geometry.lock().get()->triangulate(geometry_editor.get_selection()));
 	this->geometry_meshes[name] = new_mesh;
 	scene.add_mesh(new_mesh);
 }
