@@ -67,7 +67,7 @@ struct face_ids {
     int normal{ -1 };
 };
 
-std::vector<face_ids> read_face(std::string line, size_t offset) {
+static std::vector<face_ids> read_face(std::string line, size_t offset) {
     std::vector<std::string> vert_entries;
     while (line.size() > offset) {
         size_t entry_start = offset;

@@ -1,11 +1,11 @@
 #pragma once
 
-#include <Ui/GeometryEditor/PropertiesWindow/PropertiesPanel.h>
+#include <Ui/GeometryEditor/PropertiesWindow/PropertiesWindow.h>
 #include <Ui/GeometryEditor/SceneTree.h>
 
 struct SideWindow {
-	PropertiesPanel properties_panel;
+	PropertiesWindow properties_window;
 	SceneTree scene_tree;
 
-	void render(GeometryManager& geometry_manager);
+	void render(GeometryEditor& geometry_editor, GeometryManager& geometry_manager, Polymodel::MaterialManager& material_manager);
 };

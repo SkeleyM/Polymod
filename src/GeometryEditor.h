@@ -1,5 +1,7 @@
 #pragma once
 
+#include <Renderer/Material.h>
+
 #include <GeometryManager.h>
 #include <Ui/OperationArgumentPanel.h>
 #include <Ui/Toolbar.h>

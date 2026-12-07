@@ -200,9 +200,18 @@ void Geometry::join(std::vector<Geometry> geometry) {
 	}
 }
 
-Mesh Geometry::triangulate() {
-	std::vector<Triangle> triangles = std::vector<Triangle>();
+std::shared_ptr<Mesh> Geometry::triangulate() {
+	// Each material gets its own mesh as there is only 1 material per mesh
+	// Maps the name of the material to its corresponding triangle vector
+	std::unordered_map<std::shared_ptr<Material>, std::vector<Triangle>> material_mesh_map = {};
+	auto default_material = Material::create_default("default");
+
 	for (Face face : this->faces) {
+		// Initialise vector of triangles for material if it doesn't exist yet
+		if (face.material && material_mesh_map.find(face.material) == material_mesh_map.end()) {
+			material_mesh_map[face.material] = {};
+		}
+
 		std::vector<TriangleIds> triangle_ids = face.triangulate();
 		for (auto& triangle_id : triangle_ids) {
 			Vertex v0 = this->vertices[triangle_id.v0];
@@ -221,16 +230,34 @@ Mesh Geometry::triangulate() {
 			}
 
 			Triangle triangle = Triangle(v0, v1, v2);
+			// A face may not have a material assigned to it, in which case we will use the default material
+			std::vector<Triangle>& triangles = material_mesh_map[face.material ? face.material : default_material];
 			triangles.push_back(triangle);
 		}
 	}
 
 	static std::shared_ptr<Material> default_mat = Material::create_default("default");
-	Mesh triangulated = Mesh(triangles.data(), triangles.size());
-	triangulated.material = default_mat;
-	triangulated.transform = this->transform;
 
-	return triangulated;
+	// Now iterate through all the materials and triangles and create a mesh for each
+	std::vector<std::shared_ptr<Mesh>> meshes;
+	for (auto& [mat, triangles] : material_mesh_map) {
+		std::shared_ptr<Mesh> mesh = std::make_shared<Mesh>(triangles.data(), triangles.size());
+		mesh->material = mat;
+		mesh->transform = this->transform;
+		meshes.push_back(mesh);
+	}
+
+	// If theres only 1 mesh , return it directly, otherwise create a new mesh that contains all the meshes
+	if (meshes.size() == 1) {
+		return meshes[0];
+	}
+
+	for (int i = 0; i < meshes.size()-1; i++) {
+		meshes[i]->child = meshes[i+1];
+	}
+
+	auto& root_mesh = meshes[0];
+	return root_mesh;
 }
 
 //Geometry Geometry::copy();

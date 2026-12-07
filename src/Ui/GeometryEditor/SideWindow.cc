@@ -3,15 +3,16 @@
 
 #include <Engine.h>
 
-void SideWindow::render(GeometryManager& geometry_manager) {
+void SideWindow::render(GeometryEditor& geometry_editor, GeometryManager& geometry_manager, Polymodel::MaterialManager& material_manager) {
 	 auto window_size = Engine::get_instance()->get_window_size();
-	 constexpr Vector2 size = { 250, 0 };
-	 ImVec2 pos = { window_size.x - size.x, 25 };
+	 constexpr float top_offset = 20.0f;
+	 const Vector2 size = { 250, window_size.y - top_offset };
+	 ImVec2 pos = { window_size.x - size.x, top_offset };
 
 	 ImGui::SetNextWindowPos({ pos });
-	 ImGui::SetNextWindowSize({ size.x, size.y });
-	 ImGui::Begin("PropertiesWindow", nullptr, ImGuiWindowFlags_NoDecoration);
+	 ImGui::SetNextWindowSize({ size.x, size.y }, ImGuiCond_Once);
+	 ImGui::Begin("SideWindow", nullptr);
 	 scene_tree.render();
-	 properties_panel.render(geometry_manager);
+	 properties_window.render(geometry_editor, geometry_manager, material_manager);
 	 ImGui::End();
 }

@@ -16,8 +16,6 @@ private:
 	std::vector<Combo> options;
 	size_t selected_index{ 0 };
 public:
-
-
 	DropdownOperationArgument(std::string name, T* argument, std::vector<Combo> options);
 
 	void render() override;
@@ -33,6 +31,9 @@ DropdownOperationArgument<T>::DropdownOperationArgument(std::string name, T* arg
 template<typename T>
 void DropdownOperationArgument<T>::render() {
 	assert(this->argument != nullptr);
+
+	if (this->options.size() == 0)
+		return;
 
 	if (ImGui::BeginCombo(this->name.c_str(), this->options[this->selected_index].first.c_str())) {
 		for (int o = 0; o < this->options.size(); o++) {

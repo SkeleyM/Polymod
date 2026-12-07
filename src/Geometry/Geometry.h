@@ -49,5 +49,5 @@ public:
 	void join(std::vector<Geometry> geometry);
 
 	Geometry copy();
-	Mesh triangulate();
+	std::shared_ptr<Mesh> triangulate();
 };

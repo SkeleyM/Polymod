@@ -2,6 +2,7 @@
 
 #include <GeometryManager.h>
 #include <ReferenceImageManager.h>
+#include <MaterialManager.h>
 
 #include <string>
 #include <filesystem>
@@ -13,6 +14,7 @@ namespace Polymodel::Project {
 		std::filesystem::path path;
 		GeometryManager geometry_manager;
 		ReferenceImageManager reference_image_manager;
+		MaterialManager material_manager;
 	public:
 		ProjectManager(std::filesystem::path path, std::string name) : path(path), name(name) {}
 
@@ -30,6 +32,10 @@ namespace Polymodel::Project {
 
 		ReferenceImageManager& get_reference_image_manager() {
 			return this->reference_image_manager;
+		}
+
+		MaterialManager& get_material_manager() {
+			return this->material_manager;
 		}
 
 		std::filesystem::path get_project_path() {

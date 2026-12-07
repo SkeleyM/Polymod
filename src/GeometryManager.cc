@@ -42,7 +42,7 @@ void GeometryManager::update_geometry_mesh(std::string name) {
 	}
 
 	// Add new mesh to scene
-	auto new_mesh = std::make_shared<Mesh>(target_geometry.lock().get()->triangulate());
+	auto new_mesh = target_geometry.lock().get()->triangulate();
 	this->geometry_meshes[name] = new_mesh;
 	scene.add_mesh(new_mesh);
 }

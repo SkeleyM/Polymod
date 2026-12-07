@@ -77,10 +77,11 @@ static void on_render() {
 	if (project.expired()) {
 		home_screen->render(app_context.recent_projects);
 	}
-
-	app_context.editor_ui->render();
-	geometry_editor.render();
-	main_menu_bar->render();
+	else {
+		app_context.editor_ui->render();
+		geometry_editor.render();
+		main_menu_bar->render();
+	}
 	
 	// Check that the mouse hasnt moved much this frame before we click
 	if (clicked_this_frame && !is_dragging) {

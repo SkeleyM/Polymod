@@ -5,7 +5,7 @@
 
 #include <glad/glad.h>
 
-#define MAX_TRIANGLES 100000
+#define MAX_TRIANGLES 250000
 
 class TriangleRenderer {
 private:

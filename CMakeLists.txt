@@ -12,6 +12,7 @@ set(SOURCES
 	${PROJECT_SOURCE_DIR}/GeometryManager.cc
 	${PROJECT_SOURCE_DIR}/GeometryEditor.cc
 	${PROJECT_SOURCE_DIR}/GeometryWireframeRenderer.cc
+	${PROJECT_SOURCE_DIR}/MaterialManager.cc
 	${PROJECT_SOURCE_DIR}/ShortcutManager.cc
 	${PROJECT_SOURCE_DIR}/Geometry/Face.cc
 	${PROJECT_SOURCE_DIR}/Geometry/Geometry.cc
@@ -26,6 +27,7 @@ set(SOURCES
 	${PROJECT_SOURCE_DIR}/Geometry/Operations/RotateOperation.cc
 	${PROJECT_SOURCE_DIR}/Geometry/Operations/ScaleOperation.cc
 	${PROJECT_SOURCE_DIR}/Geometry/Operations/VertexSpinOperation.cc
+	${PROJECT_SOURCE_DIR}/Geometry/Operations/EngineSpecific/AssignMaterial.cc
 
 	${PROJECT_SOURCE_DIR}/Geometry/Formats/GeometryFileHandler.cc
 	${PROJECT_SOURCE_DIR}/Geometry/Formats/GeometryFormatFactory.cc
@@ -57,6 +59,7 @@ set(HEADERS
 	${PROJECT_SOURCE_DIR}/GeometryManager.h
 	${PROJECT_SOURCE_DIR}/GeometryEditor.h
 	${PROJECT_SOURCE_DIR}/GeometryWireframeRenderer.h
+	${PROJECT_SOURCE_DIR}/MaterialManager.h
 	${PROJECT_SOURCE_DIR}/ShortcutManager.h
 
 	${PROJECT_SOURCE_DIR}/Init/GeometryEditorShortcuts.h
@@ -79,6 +82,7 @@ set(HEADERS
 	${PROJECT_SOURCE_DIR}/Geometry/Operations/RotateOperation.h
 	${PROJECT_SOURCE_DIR}/Geometry/Operations/ScaleOperation.h
 	${PROJECT_SOURCE_DIR}/Geometry/Operations/VertexSpinOperation.h
+	${PROJECT_SOURCE_DIR}/Geometry/Operations/EngineSpecific/AssignMaterial.h
 
 	${PROJECT_SOURCE_DIR}/Geometry/Formats/AbstractGeometryFormat.h
 	${PROJECT_SOURCE_DIR}/Geometry/Formats/GeometryFileHandler.h
@@ -99,6 +103,7 @@ set(HEADERS
 	${PROJECT_SOURCE_DIR}/Ui/GeometryEditor/EditorModeSelector.h
 	${PROJECT_SOURCE_DIR}/Ui/GeometryEditor/SceneTree.h
 	${PROJECT_SOURCE_DIR}/Ui/GeometryEditor/SideWindow.h
+	${PROJECT_SOURCE_DIR}/Ui/GeometryEditor/PropertiesWindow/MaterialPanel.h
 	${PROJECT_SOURCE_DIR}/Ui/GeometryEditor/PropertiesWindow/PropertiesPanel.h
 	${PROJECT_SOURCE_DIR}/Ui/GeometryEditor/PropertiesWindow/PropertiesWindow.h
 	${PROJECT_SOURCE_DIR}/Ui/ToolbarTool.h
