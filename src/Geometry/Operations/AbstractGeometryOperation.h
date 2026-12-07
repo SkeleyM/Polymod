@@ -5,12 +5,6 @@
 #include <Geometry/Geometry.h>
 #include <Geometry/Face.h>
 
-typedef struct SelectedGeometry {
-	std::optional<std::vector<int>> selected_vertices;
-	std::optional<std::vector<std::pair<int, int>>> selected_edges;
-	std::optional<std::vector<Face>> selected_faces;
-} SelectedGeometry;
-
 class AbstractGeometryOperation {
 public:
 	AbstractGeometryOperation(Geometry input_geometry, SelectedGeometry selection) {

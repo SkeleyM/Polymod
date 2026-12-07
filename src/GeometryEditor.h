@@ -33,16 +33,18 @@ private:
 	SelectMode select_mode;
 	SelectedGeometry selection;
 
-	void select_vertex(Vector3 ray_origin, Vector3 ray_direction);
-	void select_edge(Vector3 ray_origin, Vector3 ray_direction);
-	void select_face(Vector3 ray_origin, Vector3 ray_direction);
+	void select_vertex(Vector3 ray_origin, Vector3 ray_direction, bool append_to_selection);
+	void select_edge(Vector3 ray_origin, Vector3 ray_direction, bool append_to_selection);
+	void select_face(Vector3 ray_origin, Vector3 ray_direction, bool append_to_selection);
 public:
 	GeometryEditor();
 
 	void render();
 
-	void select(Vector2 screen_coordinates);
+	void select(Vector2 screen_coordinates, bool append_to_selection);
 	void set_current_geometry(std::weak_ptr<Geometry> geometry, std::weak_ptr<Timeline> timeline);
+	// Returns wether there is geometry to apply operations to
+	bool has_geometry_selected();
 	void begin_operation(OperationArgumentPanel operation_panel);
 	void do_operation(AbstractGeometryOperation* geometry_operation);
 	void cancel_operation();

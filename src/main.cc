@@ -85,7 +85,8 @@ static void on_render() {
 	
 	// Check that the mouse hasnt moved much this frame before we click
 	if (clicked_this_frame && !is_dragging) {
-		geometry_editor.select(input.get_mouse_pos());
+		bool should_append_selection = input.is_modifiers_active(GLFW_MOD_SHIFT);
+		geometry_editor.select(input.get_mouse_pos(), should_append_selection);
 	}
 
 	auto current_geometry = geometry_editor.get_current_geometry();

@@ -21,6 +21,10 @@ GeometryEditor::GeometryEditor() {
 }
 
 void GeometryEditor::on_tool_clicked(ToolbarTool* tool) {
+	// Ensure there is a selected geometry
+	if (!this->has_geometry_selected())
+		return;
+
 	auto panel = tool->create_panel(this, [&](AbstractGeometryOperation* op)  {
 		this->do_operation(op);
 		}, [&]() {
@@ -47,43 +51,49 @@ void GeometryEditor::render() {
 	}
 }
 
-void GeometryEditor::select_vertex(Vector3 ray_origin, Vector3 ray_direction) {
+void GeometryEditor::select_vertex(Vector3 ray_origin, Vector3 ray_direction, bool append_to_selection) {
 	auto raycast_result = GeometryRaycasting::raycast_vertex(*this->current_geometry.lock().get(), ray_origin, ray_direction);
 
-	// If we even hit a single face
+	// If we even hit a single vertex
+	SelectedGeometry selection = append_to_selection ? this->selection : SelectedGeometry();
 	if (raycast_result.has_value()) {
-		SelectedGeometry selection;
-		selection.selected_vertices = { raycast_result.value() };
+		std::vector<int> vertex = selection.selected_vertices.has_value() ? selection.selected_vertices.value() : std::vector<int>();
+		vertex.push_back(raycast_result.value());
+		selection.selected_vertices = vertex;
 		this->selection = selection;
 		this->update_mesh_flag = true;
 	}
 }
 
-void GeometryEditor::select_edge(Vector3 ray_origin, Vector3 ray_direction) {
+void GeometryEditor::select_edge(Vector3 ray_origin, Vector3 ray_direction, bool append_to_selection) {
 	auto raycast_result = GeometryRaycasting::raycast_edge(*this->current_geometry.lock().get(), ray_origin, ray_direction);
 
-	// If we even hit a single face
+	// If we even hit a single edge
+	SelectedGeometry selection = append_to_selection ? this->selection : SelectedGeometry();
 	if (raycast_result.has_value()) {
-		SelectedGeometry selection;
-		selection.selected_edges = { raycast_result.value() };
+		std::vector<std::pair<int, int>> edges = selection.selected_edges.has_value() ? selection.selected_edges.value() : std::vector<std::pair<int, int>>();
+		edges.push_back(raycast_result.value());
+		selection.selected_edges = edges;
 		this->selection = selection;
 		this->update_mesh_flag = true;
 	}
 }
 
-void GeometryEditor::select_face(Vector3 ray_origin, Vector3 ray_direction) {
+void GeometryEditor::select_face(Vector3 ray_origin, Vector3 ray_direction, bool append_to_selection) {
 	auto raycast_result = GeometryRaycasting::raycast_face(*this->current_geometry.lock().get(), ray_origin, ray_direction);
 
 	// If we even hit a single face
+	SelectedGeometry selection = append_to_selection ? this->selection : SelectedGeometry();
 	if (raycast_result.has_value()) {
-		SelectedGeometry selection;
-		selection.selected_faces = {raycast_result.value()};
+		std::vector<Face> faces = selection.selected_faces.has_value() ? selection.selected_faces.value() : std::vector<Face>();
+		faces.push_back(raycast_result.value());
+		selection.selected_faces = faces;
 		this->selection = selection;
 		this->update_mesh_flag = true;
 	}
 }
 
-void GeometryEditor::select(Vector2 screen_coordinates) {
+void GeometryEditor::select(Vector2 screen_coordinates, bool append_to_selection) {
 	if (this->current_geometry.expired())
 		return;
 
@@ -110,15 +120,15 @@ void GeometryEditor::select(Vector2 screen_coordinates) {
 
 	switch (this->select_mode) {
 		case (Select_Vertex): {
-			this->select_vertex(ray_origin, ray_direction);
+			this->select_vertex(ray_origin, ray_direction, append_to_selection);
 			break;
 		}
 		case (Select_Edge): {
-			this->select_edge(ray_origin, ray_direction);
+			this->select_edge(ray_origin, ray_direction, append_to_selection);
 			break;
 		}
 		case (Select_Face): {
-			this->select_face(ray_origin, ray_direction);
+			this->select_face(ray_origin, ray_direction, append_to_selection);
 			break;
 		}
 	}
@@ -134,11 +144,20 @@ void GeometryEditor::set_current_geometry(std::weak_ptr<Geometry> geometry, std:
 	this->update_mesh_flag = false;
 }
 
+bool GeometryEditor::has_geometry_selected() {
+	auto geometry = this->get_current_geometry();
+	return !geometry.expired() && geometry.lock() != nullptr;
+}
+
 void GeometryEditor::begin_operation(OperationArgumentPanel operation_panel) {
 	this->in_progress_operation_panel = operation_panel;
 }
 
 void GeometryEditor::do_operation(AbstractGeometryOperation* geometry_operation) {
+	// Ensure there is a selected geometry
+	if (!this->has_geometry_selected())
+		return;
+
 	// Complete operation
 	this->in_progress_operation_panel = std::nullopt;
 	std::string geometry_name = this->current_geometry.lock().get()->name;
