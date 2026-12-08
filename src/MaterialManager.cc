@@ -28,6 +28,12 @@ std::shared_ptr<MaterialSpec> Polymodel::MaterialManager::create_new(std::string
 	return new_spec;
 }
 
+void Polymodel::MaterialManager::add_existing_material(std::shared_ptr<MaterialSpec> spec, std::shared_ptr<Material> material) {
+	assert(spec->name == material->material_name);
+	this->materials.push_back(spec);
+	this->material_spec_map[spec] = material;
+}
+
 void Polymodel::MaterialManager::delete_material(std::string name) {
 	for (auto i = this->materials.begin(); i < this->materials.end(); i++) {
 		if (i->get()->name == name) {

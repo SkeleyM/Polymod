@@ -34,7 +34,7 @@ std::shared_ptr<Polymodel::Project::ProjectManager> Polymodel::Project::import_p
 	if (!std::filesystem::exists(project_path))
 		return nullptr;
 
-	Polymodel::Project::import_geometry(project_path, project->get_geometry_manager());
+	Polymodel::Project::import_geometry(project_path, project->get_geometry_manager(), project->get_material_manager());
 	Polymodel::Project::import_references(project_path, project->get_reference_image_manager());
 
 	return project;
@@ -84,7 +84,7 @@ bool Polymodel::Project::export_geometry(std::filesystem::path project_path, Geo
 	return did_export_fail;
 }
 
-bool Polymodel::Project::import_geometry(std::filesystem::path project_path, GeometryManager& manager) {
+bool Polymodel::Project::import_geometry(std::filesystem::path project_path, GeometryManager& manager, MaterialManager& material_manager) {
 	auto geometry_path = project_path / "Geometry";
 	if (!std::filesystem::exists(geometry_path))
 		return false;
@@ -109,6 +109,13 @@ bool Polymodel::Project::import_geometry(std::filesystem::path project_path, Geo
 			// Update it so that it appears initially in the scene
 			manager.update_geometry_mesh(new_geo.lock()->name);
 		}
+	}
+
+	// Materials will have been brought in by importing geometry
+	for (int m = 0; m < format->material_specs.size(); m++) {
+		auto& spec = format->material_specs[m];
+		auto& material = format->materials[m];
+		material_manager.add_existing_material(spec, material);
 	}
 
 	return false;
