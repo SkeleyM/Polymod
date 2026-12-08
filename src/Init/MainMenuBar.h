@@ -6,12 +6,15 @@
 
 #include <PolymodProject/PolymodProject.h>
 #include <Geometry/Formats/GeometryFormats.h>
+#include <Geometry/Formats/WavefrontObj.h>
 
 #include <Ui/Primitives/PrimitiveOperationPanels.h>
 #include <Ui/MenuBar/MenuBar.h>
 #include <Ui/MenuBar/Menu.h>
 #include <Ui/MenuBar/MenuBarItem.h>
 
+#include <fstream>
+#include <sstream>
 #include <memory>
 
 #include <nfd.h>
@@ -75,8 +78,12 @@ namespace Polymodel::Init {
 				GeometryFormat::GeometryFormatSpec export_spec;
 				export_spec.geometry_format = GeometryFormat::GeometryFormatType::WavefrontObj;
 				GeometryFormat::GeometryFormatFactory format_factory;
+
+				std::filesystem::path path(std::string((char*)in_path));
 				auto format = format_factory.create_format(export_spec);
-				auto import_result = GeometryFormat::GeometryFileHandler::import_geometry(format.get(), std::string((char*)in_path));
+
+				// Import the geometry
+				auto import_result = GeometryFormat::GeometryFileHandler::import_geometry(format.get(), path);
 
 				// If file imported successfully
 				if (import_result.has_value()) {
