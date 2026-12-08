@@ -46,7 +46,7 @@ public:
 	void add_connection(int v1, int v2);
 
 	std::vector<Face>& get_faces();
-	void define_face(std::vector<int> vertices);
+	std::optional<Face*> define_face(std::vector<int> vertices);
 	std::optional<std::vector<int>> get_loop(std::vector<int> vertices);
 
 	void calculate_normals(GeometryShadingType shading_type);

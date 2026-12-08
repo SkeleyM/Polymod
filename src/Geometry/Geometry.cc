@@ -82,15 +82,16 @@ void Geometry::add_connection(int v1, int v2) {
 	this->connections[v2].push_back(v1);
 }
 
-void Geometry::define_face(std::vector<int> vertices) {
+std::optional<Face*> Geometry::define_face(std::vector<int> vertices) {
 	auto loop_result = this->get_loop(vertices);
 
 	// Not a valid face as there isnt a loop of connections
 	if (!loop_result.has_value()) {
-		return;
+		return std::nullopt;
 	}
 
 	this->faces.push_back(Face(loop_result.value()));
+	return &this->faces.back();
 }
 
 const std::vector<int>& Geometry::get_neighbours(int vertex) {
