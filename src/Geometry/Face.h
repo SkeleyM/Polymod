@@ -15,7 +15,7 @@ typedef struct Face {
 	std::vector<int> vertices;
 
 	// Used for storing flat shading normals for the face. If the shading type is smooth, this will be ignored.
-	GeometryShadingType shading_type{SHADE_FLAT};
+	GeometryShadingType shading_type{ SHADE_SMOOTH };
 	Vector3 face_normal{ 0.3f , 0.3f, 0.3f };
 	Vector3 face_colour{ 1.0f, 1.0f, 1.0f };
 	std::shared_ptr<Material> material{ nullptr };
