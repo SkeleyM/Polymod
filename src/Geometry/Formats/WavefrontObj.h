@@ -11,6 +11,7 @@ namespace GeometryFormat {
     private:
 		std::optional<std::shared_ptr<Material>> current_material;
     public:
+        std::vector<std::string> mtl_libraries;
 		std::optional<std::filesystem::path> material_base_path{ std::nullopt };
 
         WavefrontObj(GeometryFormatSpec spec) {

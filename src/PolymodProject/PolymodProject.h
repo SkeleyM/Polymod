@@ -15,7 +15,7 @@ namespace Polymodel::Project {
 	ProjectMetadata read_metadata(std::filesystem::path project_path);
 	void save_metadata(std::filesystem::path project_path, ProjectMetadata metadata);
 
-	bool export_geometry(std::filesystem::path project_path, GeometryManager& manager);
+	bool export_geometry(std::filesystem::path project_path, GeometryManager& manager, MaterialManager& material_manager);
 	bool import_geometry(std::filesystem::path project_path, GeometryManager& manager, MaterialManager& material_manager);
 
 

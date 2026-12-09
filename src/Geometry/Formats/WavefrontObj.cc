@@ -9,6 +9,11 @@ std::string GeometryFormat::WavefrontObj::serialize(Geometry geometry) {
 
     auto all_ids = geometry.get_all_vertex_ids();
 
+    // Link material libraries
+    for (auto& matlib : this->mtl_libraries) {
+        serialised << "mtllib " << matlib << std::endl;
+    }
+
     // Build the vertex table
     for (int v = 0; v < all_ids.size(); v++) {
         Vertex& vertex = geometry.get_vertex(all_ids[v]);
@@ -32,19 +37,54 @@ std::string GeometryFormat::WavefrontObj::serialize(Geometry geometry) {
 
     // Build the face table
     auto& all_faces = geometry.get_faces();
-    for (int f = 0; f < all_faces.size(); f++) {
-        Face& face = all_faces[f];
+    // Organise the faces by the materials they use
+    std::unordered_map<std::shared_ptr<Material>, std::vector<Face>> material_face_map;
+    for (auto& face : all_faces) {
+        material_face_map[face.material].push_back(face);
+    }
 
-        serialised << "f ";
-        for (int v = 0; v < face.vertices.size(); v++) {
-            // Offset id's by one because obj begins indexing at 1 not 0
-            uint32_t v_id = face.vertices[v] + 1;
-            serialised << v_id << "//" << v_id << ' ';
+    for (auto& [material, face_array] : material_face_map) {
+        serialised << "usemtl " << material->material_name << std::endl;
+        for (auto& face : face_array) {
+
+            serialised << "f ";
+            for (int v = 0; v < face.vertices.size(); v++) {
+                // Offset id's by one because obj begins indexing at 1 not 0
+                uint32_t v_id = face.vertices[v] + 1;
+                serialised << v_id << "//" << v_id << ' ';
+            }
+            serialised << std::endl;
         }
-        serialised << std::endl;
     }
 
     return serialised.str();
+}
+
+std::string GeometryFormat::WavefrontObj::serialize_materials(std::vector<std::shared_ptr<MaterialSpec>> materials) {
+    // Mapping to mtl file
+    // Kd - Albedo colour
+    // d - albedo colour alpha
+    // map_Kd - Image map 
+
+    std::stringstream serialized;
+
+    for (auto& material : materials) {
+        serialized << "newmtl " << material->name << std::endl;
+        // Albedo colour
+        serialized << "Kd " 
+            << material->albedo_colour.r << ' '
+            << material->albedo_colour.g << ' '
+            << material->albedo_colour.b
+            << std::endl;
+        // Transparency
+        serialized << "d " << material->albedo_colour.w << std::endl;
+        // Image Texture
+        if (material->texture) {
+            serialized << "map_Kd " << material->name << "_tex" << std::endl;
+        }
+        serialized << std::endl; // Newline gap between material definitions
+    }
+    return serialized.str();
 }
 
 static Vector3 read_vector3_from_line(std::string line) {

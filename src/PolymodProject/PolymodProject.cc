@@ -2,6 +2,7 @@
 
 #include <PolymodProject/PolymodProject.h>
 #include <Geometry/Formats/GeometryFormats.h>
+#include <Geometry/Formats/WavefrontObj.h>
 
 #include <nlohmann/json.hpp>
 
@@ -20,7 +21,7 @@ bool Polymodel::Project::export_project(std::weak_ptr<Polymodel::Project::Projec
 	metadata.last_accessed = std::time(0);
 
 	Polymodel::Project::save_metadata(project_path, metadata);
-	Polymodel::Project::export_geometry(project_path, manager);
+	Polymodel::Project::export_geometry(project_path, manager, project.lock()->get_material_manager());
 	Polymodel::Project::export_references(project_path, image_manager);
 
 	return true;
@@ -65,8 +66,9 @@ void Polymodel::Project::save_metadata(std::filesystem::path project_path, Polym
 }
 
 
-bool Polymodel::Project::export_geometry(std::filesystem::path project_path, GeometryManager& manager) {
+bool Polymodel::Project::export_geometry(std::filesystem::path project_path, GeometryManager& manager, MaterialManager& material_manager) {
 	auto geometry_path = project_path / "Geometry";
+	auto material_path = project_path / "Materials";
 	std::filesystem::create_directory(geometry_path);
 
 	// Create format
@@ -74,12 +76,42 @@ bool Polymodel::Project::export_geometry(std::filesystem::path project_path, Geo
 	auto format_fac = GeometryFormat::GeometryFormatFactory();
 	auto format = format_fac.create_format(spec);
 
+
+	// Export materials for obj
+	if (format->spec.geometry_format == GeometryFormat::GeometryFormatType::WavefrontObj) {
+		auto wavefront_format = dynamic_cast<GeometryFormat::WavefrontObj*>(format.get());
+		auto& materials = material_manager.get_materials();
+		std::string serialised = wavefront_format->serialize_materials(materials);
+
+		// save to file
+		std::ofstream material_file(material_path / "material.mtl");
+		material_file.clear();
+		material_file << serialised;
+
+		wavefront_format->mtl_libraries.push_back("material.mtl");
+
+		// Save all the textures.
+		for (auto& material : material_manager.get_materials()) {
+			if (!material->texture.has_value())
+				continue;
+			
+			auto& texture = material->texture.value();
+
+			auto image_bytes = Image2d::to_png_bytes(texture);
+
+			std::ofstream texture_file(material->name + "_tex");
+			texture_file.clear();
+			texture_file.write((const char*)image_bytes.data(), image_bytes.size());
+		}
+	}
+
 	bool did_export_fail = false;
 	for (auto& geometry : manager.get_all_geometry()) {
 		auto path = geometry_path / geometry.get()->name;
 		if (!GeometryFormat::GeometryFileHandler::export_geometry(format.get(), *geometry.get(), path))
 			did_export_fail = true;
 	}
+
 
 	return did_export_fail;
 }
