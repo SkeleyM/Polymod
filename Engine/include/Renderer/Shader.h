@@ -62,7 +62,7 @@ static const char* DEFAULT_FRAGMENT_SHADER =
 "		colour *= texture(albedo_texture, v_texture);\n"
 "	}\n"
 "	vec3 diffused_light = diffuse(v_normal, light_position);\n"
-"	colour = vec4(colour.rgb * diffused_light, 1.0f);\n"
+"	colour = vec4(colour.rgb * diffused_light, colour.w);\n"
 "	FragColour = colour;\n"
 "}\n\0";
 
