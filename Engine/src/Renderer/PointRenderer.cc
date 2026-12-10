@@ -21,13 +21,13 @@ void PointRenderer::set_point_size(float size) {
 	point_size = size;
 }
 
-void PointRenderer::render_points(Camera& camera, const std::vector<Point>& points) {
+void PointRenderer::render_points(Camera& camera, const std::vector<Point>& points, Transform transform) {
 	glBindVertexArray(this->vao);
 	glBindBuffer(GL_ARRAY_BUFFER, this->vbo);
 
 	glUseProgram(this->shader->gl_program_id);
 
-	this->shader->set_uniform_matrix4x4("model", Matrix4x4(1.0f));
+	this->shader->set_uniform_matrix4x4("model", transform.get_matrix());
 	this->shader->set_uniform_matrix4x4("view", glm::inverse(camera.transform.get_matrix()));
 	this->shader->set_uniform_matrix4x4("projection", camera.get_projection_matrix());
 
@@ -43,12 +43,12 @@ void PointRenderer::render_points(Camera& camera, const std::vector<Point>& poin
 	gl_check_for_error();
 }
 
-void PointRenderer::render_point(Camera& camera, const Point& point) {
+void PointRenderer::render_point(Camera& camera, const Point& point, Transform transform) {
 	glBindVertexArray(this->vao);
 	glBindBuffer(GL_ARRAY_BUFFER, this->vbo);
 	glUseProgram(this->shader->gl_program_id);
 
-	this->shader->set_uniform_matrix4x4("model", Matrix4x4(1.0f));
+	this->shader->set_uniform_matrix4x4("model", transform.get_matrix());
 	this->shader->set_uniform_matrix4x4("view", glm::inverse(camera.transform.get_matrix()));
 	this->shader->set_uniform_matrix4x4("projection", camera.get_projection_matrix());
 

@@ -5,6 +5,7 @@
 
 #include <Renderer/Camera.h>
 #include <Renderer/Shader.h>
+#include <Transform.h>
 
 static const char* LINE_VERTEX_SHADER =
 "#version 330 core\n"
@@ -46,6 +47,6 @@ public:
 	LineRenderer();
 
 	void set_line_width(float width);
-	void render_lines(Camera& camera, const std::vector<Line>& lines);
-	void render_line(Camera& camera, const Line& line);
+	void render_lines(Camera& camera, const std::vector<Line>& lines, Transform transform = {});
+	void render_line(Camera& camera, const Line& line, Transform transform = {});
 };

@@ -22,12 +22,12 @@ void LineRenderer::set_line_width(float width) {
 	this->line_width = width;
 }
 
-void LineRenderer::render_lines(Camera& camera, const std::vector<Line>& lines) {
+void LineRenderer::render_lines(Camera& camera, const std::vector<Line>& lines, Transform transform) {
 	glBindVertexArray(this->vao);
 	glBindBuffer(GL_ARRAY_BUFFER, this->vbo);
 	glUseProgram(this->shader->gl_program_id);
 
-	this->shader->set_uniform_matrix4x4("model", Matrix4x4(1.0f));
+	this->shader->set_uniform_matrix4x4("model", transform.get_matrix());
 	this->shader->set_uniform_matrix4x4("view", glm::inverse(camera.transform.get_matrix()));
 	this->shader->set_uniform_matrix4x4("projection", camera.get_projection_matrix());
 
@@ -52,12 +52,12 @@ void LineRenderer::render_lines(Camera& camera, const std::vector<Line>& lines) 
 	gl_check_for_error();
 }
 
-void LineRenderer::render_line(Camera& camera, const Line& line) {
+void LineRenderer::render_line(Camera& camera, const Line& line, Transform transform) {
 	glBindVertexArray(this->vao);
 	glBindBuffer(GL_ARRAY_BUFFER, this->vbo);
 	glUseProgram(this->shader->gl_program_id);
 
-	this->shader->set_uniform_matrix4x4("model", Matrix4x4(1.0f));
+	this->shader->set_uniform_matrix4x4("model", transform.get_matrix());
 	this->shader->set_uniform_matrix4x4("view", glm::inverse(camera.transform.get_matrix()));
 	this->shader->set_uniform_matrix4x4("projection", camera.get_projection_matrix());
 

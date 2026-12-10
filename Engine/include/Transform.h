@@ -3,9 +3,9 @@
 
 class Transform {
 public:
-	Vector3 position;
+	Vector3 position{ 0.0f };
 	Quaternion rotation;
-	Vector3 scale;
+	Vector3 scale{ 0.0f };
 
 	Transform();
 

@@ -2,8 +2,9 @@
 
 #include <Renderer/Camera.h>
 #include <Renderer/Shader.h>
-#include <EMath.h>
+#include <Transform.h>
 
+#include <EMath.h>
 
 static const char* POINT_VERTEX_SHADER =
 "#version 330 core\n"
@@ -16,7 +17,6 @@ static const char* POINT_VERTEX_SHADER =
 "void main()\n"
 "{\n"
 "	mat4 mvp = projection * view * model;\n"
-"	vec4 position = view * model * vec4(pos, 1.0);\n"
 "	o_colour = colour;\n"
 "	gl_Position = mvp * vec4(pos, 1.0);\n"
 "}\n\0";
@@ -45,6 +45,6 @@ public:
 	PointRenderer();
 
 	void set_point_size(float size);
-	void render_points(Camera& camera, const std::vector<Point>& points);
-	void render_point(Camera& camera, const Point& point);
+	void render_points(Camera& camera, const std::vector<Point>& points, Transform transform = {});
+	void render_point(Camera& camera, const Point& point, Transform transform = {});
 };
