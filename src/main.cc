@@ -100,9 +100,8 @@ static void on_render() {
 	}
 
 	// Render the wireframe of the current geometry
-	
 	if (!current_geometry.expired()) {
-		Geometry& geometry = *current_geometry.lock().get();
+		std::shared_ptr<Geometry> geometry = current_geometry.lock();
 		SelectedGeometry selection = geometry_editor.get_selection();
 		wireframe_renderer->render_wireframe(
 			active_camera,
